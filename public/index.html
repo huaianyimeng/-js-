@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>我的百宝箱 · serial-dashboard</title>
+  <meta name="description" content="串口管理 · 待办事项 · 天气查询">
+  <meta name="theme-color" content="#0a0a0f">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <!-- ==================== Header ==================== -->
+  <header class="app-header">
+    <h1 class="app-title">我的百宝箱</h1>
+    <p class="app-subtitle">Serial Dashboard · 工具集</p>
+  </header>
+
+  <!-- ==================== Sidebar + Main Layout ==================== -->
+  <div class="app-layout">
+
+    <!-- ========== Sidebar ========== -->
+    <aside class="sidebar" aria-label="侧边导航">
+      <!-- Sidebar header -->
+      <div class="sidebar-header">
+        <svg class="sidebar-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
+          <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
+          <line x1="6" y1="6" x2="6.01" y2="6"/>
+          <line x1="6" y1="18" x2="6.01" y2="18"/>
+        </svg>
+        <span class="sidebar-title">导航面板</span>
+      </div>
+
+      <!-- Nav menu -->
+      <nav class="sidebar-nav">
+        <a class="sidebar-link sidebar-link--active" href="#serial" data-section="serial">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+            <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+            <line x1="4" y1="4" x2="9" y2="9"/>
+          </svg>
+          <span>串口管理</span>
+          <span class="sidebar-badge" id="sidebarSerialBadge"></span>
+        </a>
+        <a class="sidebar-link" href="#weather-todo" data-section="weather-todo">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <span>天气与待办</span>
+        </a>
+        <a class="sidebar-link" href="#converter" data-section="converter">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>
+          </svg>
+          <span>进制与数转换</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar footer — future extension zone hint -->
+      <div class="sidebar-footer">
+        <span class="sidebar-footer-text">扩展功能区</span>
+      </div>
+    </aside>
+
+    <!-- ========== Main Content ========== -->
+    <main class="main-content">
+
+      <!-- ===== 串口管理面板 (Sidebar配套内容) ===== -->
+      <section class="content-panel" id="section-serial">
+        <div class="glass-card glass-card--serial">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
+                <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
+                <line x1="6" y1="6" x2="6.01" y2="6"/>
+                <line x1="6" y1="18" x2="6.01" y2="18"/>
+              </svg>
+            </div>
+            <h2 class="card-title">串口管理</h2>
+            <span class="card-subtitle">Serial Port</span>
+          </div>
+
+          <div class="card-body">
+            <!-- Port scan row -->
+            <div class="btn-row">
+              <button class="btn btn-primary" id="scanPortBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                扫描串口
+              </button>
+            </div>
+
+            <!-- Port select -->
+            <div class="form-group">
+              <label class="form-label" for="portSelect">串口</label>
+              <select class="select" id="portSelect">
+                <option value="">请先扫描串口</option>
+              </select>
+            </div>
+
+            <!-- Baud rate -->
+            <div class="form-group">
+              <label class="form-label" for="baudRateSelect">波特率</label>
+              <select class="select" id="baudRateSelect">
+                <option value="9600">9600</option>
+                <option value="19200">19200</option>
+                <option value="38400">38400</option>
+                <option value="115200" selected>115200</option>
+              </select>
+            </div>
+
+            <!-- Open/Close buttons -->
+            <div class="btn-row">
+              <button class="btn btn-primary" id="openPortBtn">打开串口</button>
+              <button class="btn btn-secondary" id="closePortBtn">关闭串口</button>
+            </div>
+
+            <!-- Status -->
+            <div id="portStatus">
+              <span class="status-badge status-badge--disconnected">
+                <span class="status-dot"></span>
+                未连接
+              </span>
+            </div>
+
+            <!-- Data monitor -->
+            <div class="form-group">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <label class="form-label">实时数据流</label>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn-clear" id="exportSerialBtn" title="导出为 JSON">导出</button>
+                  <button class="btn-clear" id="clearSerialBtn" title="清空接收">清除</button>
+                </div>
+              </div>
+              <div class="data-monitor" id="serialData">
+                <span style="color:var(--text-tertiary);font-family:var(--font-body);font-size:13px;">等待串口数据...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Future extension zone (placeholder) ===== -->
+        <div class="extension-zone" id="serialExtensions">
+          <div class="extension-placeholder">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+            <span>更多串口扩展功能 · 待添加</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 天气与待办面板 ===== -->
+      <section class="content-panel" id="section-weather-todo">
+        <div class="panel-grid">
+          <!-- 待办事项卡片 -->
+          <div class="glass-card">
+            <div class="card-header">
+              <div class="card-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+              </div>
+              <h2 class="card-title">待办事项</h2>
+              <span class="card-subtitle">Todo</span>
+            </div>
+
+            <div class="card-body">
+              <div class="btn-row">
+                <input type="text" class="input" id="todoInput" placeholder="输入待办内容..." aria-label="新待办内容">
+                <button class="btn btn-primary" id="addTodoBtn">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  添加
+                </button>
+              </div>
+              <div class="todo-list" id="todoList">
+                <div class="empty-state">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2m0 2v2m0-2h-2m2 0h2M9 6V4m0 2v2m0-2H7m2 0h2"/><rect x="3" y="10" width="18" height="12" rx="2"/></svg>
+                  <span class="empty-state-text">加载待办中...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 天气查询卡片 -->
+          <div class="glass-card">
+            <div class="card-header">
+              <div class="card-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                  <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                </svg>
+              </div>
+              <h2 class="card-title">天气查询</h2>
+              <span class="card-subtitle">Weather</span>
+            </div>
+
+            <div class="card-body">
+              <div class="btn-row">
+                <input type="text" class="input" id="cityInput" placeholder="输入城市名（如：北京）" aria-label="城市名称">
+                <button class="btn btn-primary" id="getWeatherBtn">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  查询
+                </button>
+              </div>
+              <div id="weatherResult">
+                <div class="weather-placeholder">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                  <span class="empty-state-text">等待查询天气...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 进制与数转换面板 ===== -->
+      <section class="content-panel" id="section-converter">
+        <div class="glass-card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>
+              </svg>
+            </div>
+            <h2 class="card-title">进制与数转换</h2>
+            <span class="card-subtitle">Hex ⇄ Dec</span>
+          </div>
+
+          <div class="card-body">
+            <!-- 转换模式 Tab (4个) -->
+            <div class="converter-tabs">
+              <button class="converter-tab converter-tab--active" data-mode="hex2dec" id="tabHex2Dec">十六进制 → 十进制</button>
+              <button class="converter-tab" data-mode="dec2hex" id="tabDec2Hex">十进制 → 十六进制</button>
+              <button class="converter-tab" data-mode="float2hex" id="tabFloat2Hex">浮点数 → 十六进制</button>
+              <button class="converter-tab" data-mode="hex2float" id="tabHex2Float">十六进制 → 浮点数</button>
+            </div>
+
+            <!-- 十六进制 → 十进制 -->
+            <div class="converter-pane" id="paneHex2Dec">
+              <div class="form-group">
+                <label class="form-label" for="hexInput">输入十六进制数</label>
+                <input type="text" class="input converter-input" id="hexInput" placeholder="例如: FF, -A, 0x1B, 0xA5">
+              </div>
+              <label class="converter-checkbox">
+                <input type="checkbox" id="hexSigned" class="converter-check">
+                <span>按有符号数处理 (补码)</span>
+              </label>
+              <div class="btn-row" style="margin-top:var(--space-2)">
+                <button class="btn btn-primary" id="hexConvertBtn">转换为十进制</button>
+                <button class="btn btn-secondary" id="hexClearBtn">清空</button>
+              </div>
+              <div class="form-group">
+                <label class="form-label">对应的十进制数</label>
+                <div class="converter-output" id="hexOutput">等待转换…</div>
+              </div>
+            </div>
+
+            <!-- 十进制 → 十六进制 -->
+            <div class="converter-pane" id="paneDec2Hex" style="display:none">
+              <div class="form-group">
+                <label class="form-label" for="decInput">输入十进制数</label>
+                <input type="text" class="input converter-input" id="decInput" placeholder="例如: 255, -10">
+              </div>
+              <label class="converter-checkbox">
+                <input type="checkbox" id="decSigned" class="converter-check">
+                <span>按有符号数处理 (16位补码)</span>
+              </label>
+              <div class="btn-row" style="margin-top:var(--space-2)">
+                <button class="btn btn-primary" id="decConvertBtn">转换为十六进制</button>
+                <button class="btn btn-secondary" id="decClearBtn">清空</button>
+              </div>
+              <div class="form-group">
+                <label class="form-label">对应的十六进制数</label>
+                <div class="converter-output" id="decOutput">等待转换…</div>
+              </div>
+            </div>
+
+            <!-- 浮点数 → 十六进制 -->
+            <div class="converter-pane" id="paneFloat2Hex" style="display:none">
+              <div class="form-group">
+                <label class="form-label" for="floatInput">输入浮点数</label>
+                <input type="text" class="input converter-input" id="floatInput" placeholder="例如: 3.14159, -2.5e3">
+              </div>
+              <div class="converter-radio-group">
+                <span class="form-label">精度类型</span>
+                <div class="converter-radio-row">
+                  <label class="converter-radio">
+                    <input type="radio" name="floatType" value="float32" checked class="converter-check">
+                    <span>单浮点 (Float32 / 4字节)</span>
+                  </label>
+                  <label class="converter-radio">
+                    <input type="radio" name="floatType" value="float64" class="converter-check">
+                    <span>双浮点 (Float64 / 8字节)</span>
+                  </label>
+                </div>
+              </div>
+              <div class="btn-row" style="margin-top:var(--space-2)">
+                <button class="btn btn-primary" id="floatConvertBtn">转换为十六进制</button>
+                <button class="btn btn-secondary" id="floatClearBtn">清空</button>
+              </div>
+              <div class="form-group">
+                <label class="form-label">对应的十六进制 (大端序 / IEEE 754)</label>
+                <div class="converter-output" id="floatOutput">等待转换…</div>
+              </div>
+            </div>
+
+            <!-- 十六进制 → 浮点数 -->
+            <div class="converter-pane" id="paneHex2Float" style="display:none">
+              <div class="form-group">
+                <label class="form-label" for="hexFloatInput">输入十六进制数</label>
+                <input type="text" class="input converter-input" id="hexFloatInput" placeholder="例如: 40490FDB (单精度8位), 400921FB54442D18 (双精度16位)">
+              </div>
+              <div class="converter-radio-group">
+                <span class="form-label">精度类型</span>
+                <div class="converter-radio-row">
+                  <label class="converter-radio">
+                    <input type="radio" name="hexFloatType" value="float32" checked class="converter-check">
+                    <span>单浮点 (Float32 / 8位十六进制)</span>
+                  </label>
+                  <label class="converter-radio">
+                    <input type="radio" name="hexFloatType" value="float64" class="converter-check">
+                    <span>双浮点 (Float64 / 16位十六进制)</span>
+                  </label>
+                </div>
+              </div>
+              <div class="btn-row" style="margin-top:var(--space-2)">
+                <button class="btn btn-primary" id="hexFloatConvertBtn">转换为浮点数</button>
+                <button class="btn btn-secondary" id="hexFloatClearBtn">清空</button>
+              </div>
+              <div class="form-group">
+                <label class="form-label">对应的浮点数 (IEEE 754)</label>
+                <div class="converter-output" id="hexFloatOutput">等待转换…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

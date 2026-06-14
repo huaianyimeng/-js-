@@ -1,0 +1,19 @@
+{
+  "todoList": [
+    {
+      "text": "9点洗漱",
+      "time": "2026/6/14 08:57:49",
+      "completed": true
+    },
+    {
+      "text": "9点半吃饭",
+      "time": "2026/6/14 08:58:06",
+      "completed": true
+    },
+    {
+      "text": "10点出发去电动车行",
+      "time": "2026/6/14 08:58:31",
+      "completed": true
+    }
+  ]
+}
