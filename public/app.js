@@ -257,6 +257,11 @@
   });
 
   socket.on('serial-data', function (data) {
+    // 馈入波形解析引擎
+    if (window.__waveformFeed && data.raw) {
+      window.__waveformFeed(data.raw);
+    }
+
     var now = new Date();
     var timeStr = now.getFullYear() + '-' +
       pad(now.getMonth() + 1) + '-' +

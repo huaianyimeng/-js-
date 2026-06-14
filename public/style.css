@@ -340,36 +340,294 @@ body::after {
   gap: var(--space-5);
 }
 
-/* Extension zone for future serial features */
-.extension-zone {
-  border: 1px dashed var(--border-subtle);
-  border-radius: var(--radius-xl);
+/* ============================================================
+   Data Waveform — 自定义协议解析 & 波形绘制
+   ============================================================ */
+
+.waveform-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
   background: var(--bg-glass);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  min-height: 80px;
-  transition: all 0.3s ease;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
 }
 
-.extension-zone:hover {
+.waveform-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.waveform-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.waveform-title svg {
+  color: var(--accent-1);
+}
+
+.waveform-toolbar-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* ---- Channel cards ---- */
+.wf-channels {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.wf-channel-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  animation: fade-in-up 0.3s ease;
+}
+
+.wf-channel-card:hover {
   border-color: var(--border-default);
-  background: rgba(16, 16, 28, 0.7);
 }
 
-.extension-placeholder {
+.wf-channel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.wf-channel-name {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.wf-channel-remove {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-3);
-  padding: var(--space-6);
-  color: var(--text-tertiary);
-  font-size: var(--font-size-sm);
-}
-
-.extension-placeholder svg {
   width: 24px;
   height: 24px;
-  opacity: 0.3;
+  border: none;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s ease;
+}
+
+.wf-channel-remove:hover {
+  color: var(--error);
+  background: var(--error-bg);
+}
+
+.wf-channel-remove svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---- Channel config row ---- */
+.wf-config-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: end;
+}
+
+.wf-config-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wf-config-item label {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+
+.wf-config-item input,
+.wf-config-item select {
+  padding: 4px 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.wf-config-item input:focus,
+.wf-config-item select:focus {
+  border-color: var(--accent-1);
+}
+
+.wf-config-item input {
+  min-width: 60px;
+}
+
+.wf-config-item select {
+  min-width: 80px;
+  cursor: pointer;
+}
+
+/* ---- Endian toggle ---- */
+.wf-endian {
+  display: flex;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.wf-endian-btn {
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  transition: all 0.12s ease;
+  font-family: var(--font-mono);
+}
+
+.wf-endian-btn--active {
+  background: var(--accent-1);
+  color: white;
+}
+
+/* ---- Enable toggle ---- */
+.wf-enable {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  background: var(--border-default);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+
+.wf-enable--on {
+  background: var(--success);
+}
+
+.wf-enable::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+.wf-enable--on::after {
+  transform: translateX(14px);
+}
+
+/* ---- Canvas ---- */
+.wf-canvas-wrapper {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.wf-canvas-wrapper canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.wf-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  color: var(--text-tertiary);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.wf-empty svg {
+  width: 32px;
+  height: 32px;
+  opacity: 0.25;
+}
+
+/* ---- Legend ---- */
+.wf-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  min-height: 20px;
+}
+
+.wf-legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.wf-legend-dot {
+  width: 10px;
+  height: 3px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ---- Color picker for channels ---- */
+.wf-color-options {
+  display: flex;
+  gap: 3px;
+}
+
+.wf-color-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.wf-color-swatch--active {
+  border-color: white;
+  box-shadow: 0 0 6px rgba(255,255,255,0.3);
 }
 
 /* Serial card in sidebar context — no hover lift to keep focus in main area */

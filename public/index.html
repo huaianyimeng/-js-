@@ -151,14 +151,37 @@
           </div>
         </div>
 
-        <!-- ===== Future extension zone (placeholder) ===== -->
-        <div class="extension-zone" id="serialExtensions">
-          <div class="extension-placeholder">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
-            </svg>
-            <span>更多串口扩展功能 · 待添加</span>
+        <!-- ===== 数据波形: 自定义协议解析 (替换扩展区) ===== -->
+        <div class="waveform-section" id="waveformSection">
+          <!-- 工具栏 -->
+          <div class="waveform-toolbar">
+            <span class="waveform-title">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              数据波形
+            </span>
+            <div class="waveform-toolbar-actions">
+              <button class="btn btn-primary" id="wfAddChannelBtn" style="padding:4px 12px;font-size:12px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                添加通道
+              </button>
+              <button class="btn btn-secondary" id="wfClearBtn" style="padding:4px 12px;font-size:12px;">清空数据</button>
+            </div>
           </div>
+
+          <!-- 通道配置列表 -->
+          <div class="wf-channels" id="wfChannels"></div>
+
+          <!-- 波形 Canvas -->
+          <div class="wf-canvas-wrapper">
+            <canvas id="wfCanvas"></canvas>
+            <div class="wf-empty" id="wfEmpty">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span>添加通道并打开串口后，波形将在此显示</span>
+            </div>
+          </div>
+
+          <!-- 图例 -->
+          <div class="wf-legend" id="wfLegend"></div>
         </div>
       </section>
 
@@ -357,5 +380,6 @@
   <!-- Scripts -->
   <script src="/socket.io/socket.io.js"></script>
   <script src="/app.js"></script>
+  <script src="/waveform.js"></script>
 </body>
 </html>
